@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>足球赛程信号源</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<style>
+  :root {
+    --ground: #F2F5F1;
+    --surface: #FFFFFF;
+    --ink: #15201A;
+    --muted: #5B6A61;
+    --line: #DCE3DD;
+    --accent: #0B7A55;
+    --accent-soft: #E1F0E8;
+    --ok: #137A3F;
+    --ok-bg: #DDF3E4;
+    --wait: #A1500A;
+    --wait-bg: #FCEBD7;
+    --none: #7A857F;
+    --live: #D0301F;
+    --font-body: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    --font-num: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #0D1411; --surface: #151F1A; --ink: #E6EEE9; --muted: #91A298; --line: #26342D;
+      --accent: #43C08D; --accent-soft: #173327; --ok: #5FD38D; --ok-bg: #16362A;
+      --wait: #F0A55A; --wait-bg: #3A2814; --none: #7F8D86; --live: #FF6B5A;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground: #0D1411; --surface: #151F1A; --ink: #E6EEE9; --muted: #91A298; --line: #26342D;
+    --accent: #43C08D; --accent-soft: #173327; --ok: #5FD38D; --ok-bg: #16362A;
+    --wait: #F0A55A; --wait-bg: #3A2814; --none: #7F8D86; --live: #FF6B5A;
+  }
+
+  body { margin: 0; background: var(--ground); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+  .wrap { max-width: 920px; margin: 0 auto; padding-inline: 16px; padding-block: 28px 64px; }
+
+  header.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 24px; }
+  h1 { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: 0.01em; text-wrap: balance; }
+  .meta { color: var(--muted); font-size: 13px; }
+  .meta b { font-family: var(--font-num); font-size: 15px; font-weight: 600; color: var(--ink); letter-spacing: 0.02em; }
+
+  .summary { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 14px; font-size: 13px; color: var(--muted); }
+  .summary span { display: inline-flex; align-items: center; gap: 6px; }
+  .summary .n { font-family: var(--font-num); font-size: 18px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+  .bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 2; background: var(--ground); margin-top: 18px; padding-block: 10px; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .chip { font: inherit; font-size: 13px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 5px 12px; border-radius: 999px; cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--ground); }
+  .chip:focus-visible, .toggle input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .chip .c { font-family: var(--font-num); font-weight: 600; margin-left: 4px; opacity: 0.7; }
+  .toggle { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); cursor: pointer; }
+  .toggle input { accent-color: var(--accent); width: 16px; height: 16px; }
+
+  .day { margin-top: 28px; }
+  .day h2 { display: flex; align-items: baseline; gap: 10px; margin: 0 0 8px; font-size: 14px; font-weight: 500; color: var(--muted); }
+  .day h2 .date { font-family: var(--font-num); font-size: 24px; font-weight: 700; color: var(--ink); letter-spacing: 0.02em; }
+  .day h2 .today { font-size: 12px; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 1px 8px; border-radius: 4px; }
+  .list { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+
+  .row { display: grid; grid-template-columns: 64px minmax(0, 1fr) 80px 72px 104px; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--line); }
+  .row:first-child { border-top: 0; }
+  .row.done { color: var(--muted); }
+  .row.confirmed { background: var(--accent-soft); }
+  .confirm { justify-self: end; font: inherit; font-size: 13px; font-weight: 500; border: 1px solid var(--accent); background: var(--surface); color: var(--accent); border-radius: 6px; padding: 5px 10px; cursor: pointer; white-space: nowrap; }
+  .confirm[aria-pressed="true"] { background: var(--accent); color: var(--surface); }
+  .confirm:disabled { opacity: 0.55; cursor: progress; }
+  .confirm:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .time { font-family: var(--font-num); font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+  .comp { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 2px 8px; }
+  .comp .cat { color: var(--accent); font-weight: 500; }
+  .teams { font-weight: 500; overflow-wrap: anywhere; }
+  .teams a { color: inherit; text-decoration: none; }
+  .teams a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .teams .vs { color: var(--muted); font-weight: 400; margin-inline: 6px; font-size: 13px; }
+  .state { font-family: var(--font-num); font-size: 18px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
+  .state.live { color: var(--live); display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .state .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--live); animation: pulse 1.6s ease-in-out infinite; }
+  .state .ft { font-family: var(--font-body); font-size: 11px; color: var(--muted); margin-left: 4px; }
+  .state .dash { color: var(--line); }
+  @keyframes pulse { 50% { opacity: 0.3; } }
+  @media (prefers-reduced-motion: reduce) { .state .dot { animation: none; } }
+
+  .link { justify-self: end; font-size: 12px; font-weight: 500; padding: 3px 10px; border-radius: 4px; white-space: nowrap; }
+  .link.ok { color: var(--ok); background: var(--ok-bg); }
+  .link.wait { color: var(--wait); background: var(--wait-bg); }
+  .link.none { color: var(--none); border: 1px dashed var(--line); }
+
+  .streams { grid-column: 1 / -1; margin-top: 2px; }
+  .streams summary { cursor: pointer; font-size: 13px; font-weight: 500; color: var(--accent); width: fit-content; }
+  .streams summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+  .streams .set { margin-top: 8px; display: grid; gap: 6px; }
+  .streams .set-label { font-size: 12px; color: var(--muted); }
+  .url { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+  .url .kind { font-family: var(--font-num); font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: 0.04em; }
+  .url code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12px; background: var(--ground); border: 1px solid var(--line); border-radius: 4px; padding: 4px 8px; overflow-x: auto; white-space: nowrap; }
+  .copy { font: inherit; font-size: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 4px; padding: 3px 10px; cursor: pointer; }
+  .copy:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .copy.done { color: var(--ok); border-color: var(--ok); }
+
+  .chan { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 13px; color: var(--muted); padding-left: 76px; }
+  .chan select { font: inherit; font-size: 13px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; max-width: 100%; }
+  .chan select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .chan select:disabled { opacity: 0.6; }
+  .chan .warn { color: var(--live); font-weight: 500; }
+  .chan .hint { font-size: 12px; }
+
+  .tour { margin-top: 28px; }
+  .tour h2 { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin: 0 0 8px; font-size: 18px; }
+  .tour .kinds { font-size: 12px; font-weight: 400; color: var(--muted); }
+  .tour .chan { padding-left: 0; }
+  .bmrow { display: grid; grid-template-columns: 64px minmax(0, 1fr) 120px 104px; align-items: center; gap: 12px; padding: 10px 16px; border-top: 1px solid var(--line); }
+  .bmrow.confirmed { background: var(--accent-soft); }
+  .bmrow:first-child { border-top: 0; }
+  .bmrow.done { color: var(--muted); }
+  .bmrow .kind { font-size: 12px; color: var(--accent); }
+  .bmrow .round { font-size: 11px; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 1px 7px; border-radius: 4px; margin-left: 6px; }
+  .bmrow .court { font-size: 11px; font-weight: 700; color: var(--muted); background: var(--ground); padding: 1px 7px; border-radius: 4px; margin-left: 6px; border: 1px solid var(--line); }
+  .bmrow .players { font-weight: 500; overflow-wrap: anywhere; }
+  .bmrow .players a { color: inherit; text-decoration: none; }
+  .bmrow .players .vs { color: var(--muted); font-weight: 400; font-size: 13px; margin-inline: 8px; }
+  .bmrow .players a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .tour .daysplit { display: flex; align-items: baseline; gap: 8px; padding: 8px 16px; background: var(--ground); font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); }
+  .tour .daysplit b { font-family: var(--font-num); font-size: 17px; color: var(--ink); }
+  .bmrow .players .flag { color: var(--muted); font-weight: 400; font-size: 12px; margin-left: 4px; }
+  .bmrow .sets { text-align: right; font-family: var(--font-num); font-size: 18px; font-weight: 600; }
+  .bmrow .games { display: block; font-family: var(--font-body); font-size: 11px; font-weight: 400; color: var(--muted); }
+
+  .sync { font-size: 12px; color: var(--muted); }
+  .sync button { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .sync.err { color: var(--live); }
+
+  dialog { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); padding: 20px; width: min(460px, calc(100vw - 32px)); box-sizing: border-box; }
+  dialog::backdrop { background: rgb(0 0 0 / 0.4); }
+  dialog h3 { margin: 0 0 8px; font-size: 17px; }
+  dialog ol { margin: 8px 0 12px; padding-left: 20px; font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
+  dialog a { color: var(--accent); }
+  dialog input { width: 100%; box-sizing: border-box; font: 13px ui-monospace, Menlo, monospace; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--ground); color: var(--ink); }
+  dialog .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+  dialog .actions button { font: inherit; font-size: 14px; padding: 6px 14px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+  dialog .actions .primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+
+  .empty { margin-top: 32px; padding: 32px 16px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 10px; }
+  .foot { margin-top: 32px; font-size: 12px; color: var(--muted); max-width: 65ch; }
+
+  @media (max-width: 600px) {
+    h1 { font-size: 23px; }
+    .toggle { margin-left: 0; }
+    .row { grid-template-columns: 52px minmax(0, 1fr) auto; grid-template-areas: "time main state" "time main link" "time main confirm"; row-gap: 6px; padding: 12px; }
+    .confirm { grid-area: confirm; }
+    .time { grid-area: time; font-size: 19px; align-self: start; }
+    .main { grid-area: main; }
+    .state { grid-area: state; text-align: right; font-size: 16px; }
+    .state.live { justify-content: flex-end; }
+    .link { grid-area: link; }
+    .streams { grid-column: 1 / -1; }
+    .chan { padding-left: 64px; }
+  }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>足球赛程 · 信号源</h1>
+      <div class="meta" id="updated"></div>
+      <div class="sync" id="sync" aria-live="polite"></div>
+      <div class="sync"><a href="http://127.0.0.1:8765/" target="_blank" rel="noopener" style="color:var(--accent)">Telegram 发帖设置</a>（只在运行脚本的 Mac 上打开）</div>
+    </div>
+  </header>
+  <div class="summary" id="summary"></div>
+
+  <nav class="bar" aria-label="筛选">
+    <div id="chips" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+    <label class="toggle"><input type="checkbox" id="only-linked"> 只看有信号源</label>
+    <label class="toggle" style="margin-left:0"><input type="checkbox" id="only-confirmed"> 只看已确认</label>
+  </nav>
+
+  <main id="days"></main>
+
+  <dialog id="token-dialog">
+    <form method="dialog" id="token-form">
+      <h3>在这台设备开启确认功能</h3>
+      <p style="margin:0;font-size:13px">确认记录保存在你的 GitHub 仓库，所有设备都会同步。每台设备只需要设置一次。</p>
+      <ol>
+        <li>打开 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub 新建 Fine-grained token</a></li>
+        <li>Repository access 选 <b>Only select repositories</b> → <b>football-schedule</b></li>
+        <li>Permissions → Repository permissions → <b>Contents</b> 选 <b>Read and write</b></li>
+        <li>生成后复制 token，贴到下面</li>
+      </ol>
+      <input id="token-input" type="password" placeholder="github_pat_..." autocomplete="off" required>
+      <div class="actions">
+        <button type="button" id="token-cancel">取消</button>
+        <button type="submit" class="primary">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <p class="foot">赛程来自 Flashscore，只包括英超、英格兰联赛杯（EFL Cup）、欧冠、欧联、东盟杯（FIFA ASEAN Cup）、马来西亚所有联赛，以及有马来西亚球队参加的比赛。信号源状态来自 PandaScore，网站一般只在开赛前几小时才列出比赛，所以较晚的比赛会先显示「未列出」。推流链接带签名，大约 24 小时后失效，赛程每 10 分钟自动刷新，每次显示今天起 7 天内的比赛。时间按你设备的时区显示。</p>
+</div>
+
+<script>
+const DATA = {"matches": [{"id": "GvAmz4ct", "start": 1797796800, "category": "西甲", "country": "Spain", "competition": "LaLiga", "home": "Dep. A Coruna", "away": "Real Madrid", "homeTeam": {"id": "Q51ZzMS6", "slug": "dep-a-coruna"}, "awayTeam": {"id": "W8mj7MDD", "slug": "real-madrid"}, "state": "finished", "scoreHome": "0", "scoreAway": "3", "url": "https://www.flashscore.com/match/GvAmz4ct/", "linkStatus": null, "linkCheckedAt": null}, {"id": "rZkUU8L0", "start": 1797883200, "category": "西甲", "country": "Spain", "competition": "LaLiga", "home": "Ath Bilbao", "away": "Betis", "homeTeam": {"id": "IP5zl0cJ", "slug": "ath-bilbao"}, "awayTeam": {"id": "vJbTeCGP", "slug": "betis"}, "state": "finished", "scoreHome": "2", "scoreAway": "1", "url": "https://www.flashscore.com/match/rZkUU8L0/", "linkStatus": null, "linkCheckedAt": null}, {"id": "nuQVhdGN", "start": 1797883200, "category": "英超", "country": "England", "competition": "Premier League", "home": "Chelsea", "away": "Aston Villa", "homeTeam": {"id": "4fGZN2oK", "slug": "chelsea"}, "awayTeam": {"id": "W00wmLO0", "slug": "aston-villa"}, "state": "finished", "scoreHome": "0", "scoreAway": "2", "url": "https://www.flashscore.com/match/nuQVhdGN/", "linkStatus": null, "linkCheckedAt": null}, {"id": "U3icCEKk", "start": 1798028100, "category": "马来西亚联赛", "country": "Malaysia", "competition": "Super League", "home": "Johor DT", "away": "Selangor", "homeTeam": {"id": "AVV6BGlb", "slug": "johor-dt"}, "awayTeam": {"id": "drQ7lgso", "slug": "selangor"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/U3icCEKk/", "linkStatus": null, "linkCheckedAt": null}, {"id": "xUf5Ahk2", "start": 1798030800, "category": "马来西亚联赛", "country": "Malaysia", "competition": "Super League", "home": "Terengganu", "away": "Kuching City FC", "homeTeam": {"id": "25SbDxKo", "slug": "terengganu"}, "awayTeam": {"id": "EqLgadT1", "slug": "kuching-city-fc"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/xUf5Ahk2/", "linkStatus": null, "linkCheckedAt": null}, {"id": "trVrmRq2", "start": 1798288200, "category": "英超", "country": "England", "competition": "Premier League", "home": "Aston Villa", "away": "Leeds", "homeTeam": {"id": "W00wmLO0", "slug": "aston-villa"}, "awayTeam": {"id": "tUxUbLR2", "slug": "leeds"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/trVrmRq2/", "linkStatus": null, "linkCheckedAt": null}, {"id": "CpC83nUr", "start": 1798297200, "category": "英超", "country": "England", "competition": "Premier League", "home": "Everton", "away": "Sunderland", "homeTeam": {"id": "KluSTr9s", "slug": "everton"}, "awayTeam": {"id": "WSzc94ws", "slug": "sunderland"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/CpC83nUr/", "linkStatus": null, "linkCheckedAt": null}, {"id": "pCPF1Qbe", "start": 1798297200, "category": "英超", "country": "England", "competition": "Premier League", "home": "Fulham", "away": "Brighton", "homeTeam": {"id": "69ZiU2Om", "slug": "fulham"}, "awayTeam": {"id": "2XrRecc3", "slug": "brighton"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/pCPF1Qbe/", "linkStatus": null, "linkCheckedAt": null}, {"id": "pWF9N7LE", "start": 1798297200, "category": "英超", "country": "England", "competition": "Premier League", "home": "Ipswich", "away": "Brentford", "homeTeam": {"id": "thqhB2MB", "slug": "ipswich"}, "awayTeam": {"id": "xYe7DwID", "slug": "brentford"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/pWF9N7LE/", "linkStatus": null, "linkCheckedAt": null}, {"id": "fP7eE3r1", "start": 1798297200, "category": "英超", "country": "England", "competition": "Premier League", "home": "Tottenham", "away": "Bournemouth", "homeTeam": {"id": "UDg08Ohm", "slug": "tottenham"}, "awayTeam": {"id": "OtpNdwrc", "slug": "bournemouth"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/fP7eE3r1/", "linkStatus": null, "linkCheckedAt": null}, {"id": "hxTNa4T7", "start": 1798306200, "category": "英超", "country": "England", "competition": "Premier League", "home": "Hull", "away": "Liverpool", "homeTeam": {"id": "S66R0t75", "slug": "hull-city"}, "awayTeam": {"id": "lId4TMwf", "slug": "liverpool"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/hxTNa4T7/", "linkStatus": null, "linkCheckedAt": null}, {"id": "MB9mGPDl", "start": 1798315200, "category": "英超", "country": "England", "competition": "Premier League", "home": "Newcastle", "away": "Manchester City", "homeTeam": {"id": "p6ahwuwJ", "slug": "newcastle-utd"}, "awayTeam": {"id": "Wtn9Stg0", "slug": "manchester-city"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/MB9mGPDl/", "linkStatus": null, "linkCheckedAt": null}, {"id": "GxZxK5Mb", "start": 1798373700, "category": "马来西亚联赛", "country": "Malaysia", "competition": "Super League", "home": "Kuching City FC", "away": "Star City", "homeTeam": {"id": "EqLgadT1", "slug": "kuching-city-fc"}, "awayTeam": {"id": "Ghf0ihRI", "slug": "star-city"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/GxZxK5Mb/", "linkStatus": null, "linkCheckedAt": null}, {"id": "KAaBLIc3", "start": 1798376400, "category": "马来西亚联赛", "country": "Malaysia", "competition": "Super League", "home": "Kelantan Red Warrior", "away": "Melaka FC", "homeTeam": {"id": "0A9cqudM", "slug": "kelantan-red-warrior"}, "awayTeam": {"id": "d4mW0ZS6", "slug": "melaka-fc"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/KAaBLIc3/", "linkStatus": null, "linkCheckedAt": null}, {"id": "8lNUAUy9", "start": 1798380000, "category": "英超", "country": "England", "competition": "Premier League", "home": "Coventry", "away": "Chelsea", "homeTeam": {"id": "GOvB22xg", "slug": "coventry"}, "awayTeam": {"id": "4fGZN2oK", "slug": "chelsea"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/8lNUAUy9/", "linkStatus": null, "linkCheckedAt": null}, {"id": "hdJHLojR", "start": 1798389000, "category": "英超", "country": "England", "competition": "Premier League", "home": "Manchester Utd", "away": "Nottingham", "homeTeam": {"id": "ppjDR086", "slug": "manchester-united"}, "awayTeam": {"id": "UsushcZr", "slug": "nottingham"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/hdJHLojR/", "linkStatus": null, "linkCheckedAt": null}, {"id": "GEQx986L", "start": 1798398000, "category": "英超", "country": "England", "competition": "Premier League", "home": "Crystal Palace", "away": "Arsenal", "homeTeam": {"id": "AovF1Mia", "slug": "crystal-palace"}, "awayTeam": {"id": "hA1Zm19f", "slug": "arsenal"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/GEQx986L/", "linkStatus": null, "linkCheckedAt": null}, {"id": "hMlqPKdJ", "start": 1798572600, "category": "英超", "country": "England", "competition": "Premier League", "home": "Hull", "away": "Leeds", "homeTeam": {"id": "S66R0t75", "slug": "hull-city"}, "awayTeam": {"id": "tUxUbLR2", "slug": "leeds"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/hMlqPKdJ/", "linkStatus": null, "linkCheckedAt": null}, {"id": "GWmGwKBC", "start": 1798572600, "category": "英超", "country": "England", "competition": "Premier League", "home": "Tottenham", "away": "Brighton", "homeTeam": {"id": "UDg08Ohm", "slug": "tottenham"}, "awayTeam": {"id": "2XrRecc3", "slug": "brighton"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/GWmGwKBC/", "linkStatus": null, "linkCheckedAt": null}, {"id": "CrmTS2cf", "start": 1798575300, "category": "英超", "country": "England", "competition": "Premier League", "home": "Everton", "away": "Manchester City", "homeTeam": {"id": "KluSTr9s", "slug": "everton"}, "awayTeam": {"id": "Wtn9Stg0", "slug": "manchester-city"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/CrmTS2cf/", "linkStatus": null, "linkCheckedAt": null}], "badminton": [], "f1": [], "generatedAt": 1797902719};
+const CATS = ["英超", "英格兰联赛杯", "欧冠", "欧联", "东盟杯", "马来西亚联赛", "马来西亚球队"];
+const BADMINTON = "羽毛球";  // its own tab: grouped by tournament, confirmed per tournament
+const F1 = "F1";  // its own tab: grouped by GP, sooka's beIN Sports 1 sessions
+const LINK = { "已生成": ["ok", "已生成"], "未生成": ["wait", "未生成"] };
+const WEEK = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+
+const REPO = "co2nut/football-schedule";
+const CONFIRM_PATH = "confirmed.json";
+const CHANNELS_PATH = "channels.json";
+const CLASH_MINUTES = 135;  // a match plus the 15 minutes the live stream opens early
+
+let filter = "全部";
+let onlyLinked = false;
+let onlyConfirmed = false;
+let token = "";
+try {
+  filter = localStorage.getItem("fs-filter") || "全部";
+  onlyLinked = localStorage.getItem("fs-linked") === "1";
+  onlyConfirmed = localStorage.getItem("fs-confirmed") === "1";
+  token = localStorage.getItem("fs-gh-token") || "";
+} catch (e) {}
+
+// Confirmed matches live in confirmed.json in the GitHub repo so every device sees the same list.
+let confirmed = {};
+let confirmedSha = null;
+let channels = [];  // live channels picked in the Telegram settings on the Mac
+let clashes = {};
+let pendingId = null;
+
+const pad = n => String(n).padStart(2, "0");
+const dayKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const hm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function tzLabel() {
+  const off = -new Date().getTimezoneOffset() / 60;
+  return `GMT${off >= 0 ? "+" : ""}${off}`;
+}
+
+function findClashes() {
+  const byChannel = {};
+  const matches = new Map(((DATA && DATA.matches) || []).map(m => [m.id, m]));
+  for (const [id, c] of Object.entries(confirmed))
+    // A match can be moved after it was confirmed: the schedule's kick-off wins over the stored one.
+    if (c.channel) (byChannel[c.channel] ||= []).push({ id, ...c, start: (matches.get(id) || c).start });
+  const out = {};
+  for (const list of Object.values(byChannel)) {
+    list.sort((a, b) => a.start - b.start);
+    for (let i = 0; i < list.length; i++)
+      for (let j = i + 1; j < list.length && list[j].start - list[i].start < CLASH_MINUTES * 60; j++) {
+        (out[list[i].id] ||= []).push(list[j].match);
+        (out[list[j].id] ||= []).push(list[i].match);
+      }
+  }
+  return out;
+}
+
+function render() {
+  clashes = findClashes();
+  const matches = (DATA && DATA.matches) || [];
+  const gen = DATA ? new Date(DATA.generatedAt * 1000) : null;
+  document.getElementById("updated").innerHTML = gen
+    ? `赛程最后变动 <b>${gen.getMonth() + 1}月${gen.getDate()}日 ${hm(gen)}</b> · 每 10 分钟检查一次 · 时区 ${tzLabel()}`
+    : "暂无数据";
+
+  const todayKey = dayKey(new Date());
+  const visible = matches.filter(m => dayKey(new Date(m.start * 1000)) >= todayKey || m.state === "live");
+
+  const count = s => visible.filter(m => m.linkStatus === s).length;
+  document.getElementById("summary").innerHTML = `
+    <span><span class="n">${visible.length}</span>场比赛</span>
+    <span><span class="n">${visible.filter(m => m.state === "live").length}</span>进行中</span>
+    <span><span class="n">${count("已生成")}</span>已生成</span>
+    <span><span class="n">${count("未生成")}</span>未生成</span>
+    <span><span class="n">${visible.filter(m => confirmed[m.id]).length}</span>已确认</span>`;
+
+  const shuttles = ((DATA && DATA.badminton) || []).filter(m => dayKey(new Date(m.start * 1000)) >= todayKey || m.state === "live");
+  const f1 = ((DATA && DATA.f1) || []).filter(e => dayKey(new Date(e.start * 1000)) >= todayKey || e.state === "live");
+  const chips = document.getElementById("chips");
+  chips.innerHTML = ["全部", ...CATS, BADMINTON, F1].map(c => {
+    const n = c === "全部" ? visible.length
+      : c === BADMINTON ? shuttles.length
+      : c === F1 ? f1.length
+      : visible.filter(m => m.category === c).length;
+    return `<button class="chip" type="button" id="chip-${c}" data-cat="${c}" aria-pressed="${c === filter}">${c}<span class="c">${n}</span></button>`;
+  }).join("");
+  if (filter === BADMINTON) return renderBadminton(shuttles, todayKey);
+  if (filter === F1) return renderF1(f1, todayKey);
+  document.getElementById("only-linked").checked = onlyLinked;
+  document.getElementById("only-confirmed").checked = onlyConfirmed;
+
+  const shown = visible.filter(m =>
+    (filter === "全部" || m.category === filter) && (!onlyLinked || m.linkStatus) && (!onlyConfirmed || confirmed[m.id]));
+  const groups = new Map();
+  for (const m of shown) {
+    const d = new Date(m.start * 1000);
+    const k = dayKey(d);
+    if (!groups.has(k)) groups.set(k, { date: d, rows: [] });
+    groups.get(k).rows.push(m);
+  }
+
+  const days = document.getElementById("days");
+  if (!shown.length) {
+    days.innerHTML = `<div class="empty">${onlyConfirmed ? "还没有已确认的比赛。取消「只看已确认」后，点比赛右边的「确认要播」。"
+      : onlyLinked ? "目前没有带信号源的比赛。取消「只看有信号源」可以查看完整赛程。" : "这个分类未来几天没有比赛。"}</div>`;
+    return;
+  }
+  const open = [...days.querySelectorAll("details[open]")].map(d => d.id);
+  days.innerHTML = [...groups.entries()].map(([k, g]) => `
+    <section class="day">
+      <h2><span class="date">${g.date.getMonth() + 1}月${g.date.getDate()}日</span>${WEEK[g.date.getDay()]}${k === todayKey ? '<span class="today">今天</span>' : ""}</h2>
+      <div class="list">${g.rows.map(row).join("")}</div>
+    </section>`).join("");
+  for (const id of open) { const d = document.getElementById(id); if (d) d.open = true; }
+}
+
+function renderBadminton(shuttles, todayKey) {
+  const tours = new Map();
+  for (const m of shuttles) {
+    if (!tours.has(m.tournament)) tours.set(m.tournament, []);
+    tours.get(m.tournament).push(m);
+  }
+  const days = document.getElementById("days");
+  if (!tours.size) {
+    days.innerHTML = `<div class="empty">未来几天没有羽毛球比赛。</div>`;
+    return;
+  }
+  days.innerHTML = [...tours.entries()].map(([name, ms]) => {
+    const key = `bwf:${name}`;
+    const kinds = [...new Set(ms.map(m => m.event))].join(" · ");
+    const from = new Date(Math.min(...ms.map(m => m.start)) * 1000), to = new Date(Math.max(...ms.map(m => m.start)) * 1000);
+    const dates = `${from.getMonth() + 1}月${from.getDate()}日` + (dayKey(from) === dayKey(to) ? "" : ` – ${to.getMonth() + 1}月${to.getDate()}日`);
+    const upcoming = ms.filter(m => m.state !== "finished");
+    const allOn = upcoming.length > 0 && upcoming.every(m => confirmed[m.id]);
+    return `
+      <section class="tour">
+        <h2>${esc(name)}
+          <span class="kinds">${esc(dates)} · ${esc(kinds)} · ${ms.length} 场</span>
+          <button class="confirm" type="button" data-id="${esc(key)}" aria-pressed="${allOn}"${pendingId === key ? " disabled" : ""}>${allOn ? "✓ 全部已确认" : "全部确认"}</button>
+        </h2>
+        <div class="list">${byDay(ms, todayKey)}</div>
+      </section>`;
+  }).join("");
+}
+
+function renderF1(events, todayKey) {
+  const gps = new Map();
+  for (const e of events) {
+    if (!gps.has(e.gp)) gps.set(e.gp, []);
+    gps.get(e.gp).push(e);
+  }
+  const days = document.getElementById("days");
+  if (!gps.size) {
+    days.innerHTML = `<div class="empty">未来几天没有 F1 直播场次。</div>`;
+    return;
+  }
+  days.innerHTML = [...gps.entries()].map(([name, es]) => {
+    const key = `f1gp:${name}`;
+    const from = new Date(Math.min(...es.map(e => e.start)) * 1000);
+    const to = new Date(Math.max(...es.map(e => e.start)) * 1000);
+    const dates = `${from.getMonth() + 1}月${from.getDate()}日` + (dayKey(from) === dayKey(to) ? "" : ` – ${to.getMonth() + 1}月${to.getDate()}日`);
+    const upcoming = es.filter(e => e.state !== "finished");
+    const allOn = upcoming.length > 0 && upcoming.every(e => confirmed[e.id]);
+    return `
+      <section class="tour">
+        <h2>${esc(name)}
+          <span class="kinds">${esc(dates)} · ${es.length} 场次 · beIN Sports 1（sooka）</span>
+          <button class="confirm" type="button" data-id="${esc(key)}" aria-pressed="${allOn}"${pendingId === key ? " disabled" : ""}>${allOn ? "✓ 全部已确认" : "全部确认"}</button>
+        </h2>
+        <div class="list">${f1ByDay(es, todayKey)}</div>
+      </section>`;
+  }).join("");
+}
+
+function f1ByDay(es, todayKey) {
+  let out = "", last = null;
+  for (const e of es) {
+    const d = new Date(e.start * 1000), k = dayKey(d);
+    if (k !== last) {
+      out += `<div class="daysplit"><b>${d.getMonth() + 1}月${d.getDate()}日</b>${WEEK[d.getDay()]}${k === todayKey ? '<span class="today">今天</span>' : ""}</div>`;
+      last = k;
+    }
+    out += f1Row(e);
+  }
+  return out;
+}
+
+function f1Row(e) {
+  const d = new Date(e.start * 1000);
+  const isRace = /^Race$|Sprint$/i.test(e.session);
+  return `
+    <div class="bmrow${e.state === "finished" ? " done" : ""}${confirmed[e.id] ? " confirmed" : ""}">
+      <div class="time">${hm(d)}</div>
+      <div>
+        <div class="kind">${esc(e.channel)}${isRace ? '<span class="round">正赛</span>' : ""}</div>
+        <div class="players"><a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.session)}</a></div>
+      </div>
+      <div class="sets"><span class="dash">—</span></div>
+      <button class="confirm" type="button" data-id="${esc(e.id)}" aria-pressed="${!!confirmed[e.id]}"${pendingId === e.id ? " disabled" : ""}>${confirmed[e.id] ? "✓ 已确认" : "确认要播"}</button>
+      ${channelPicker(e)}
+    </div>`;
+}
+
+function byDay(ms, todayKey) {
+  let out = "", last = null;
+  for (const m of ms) {
+    const d = new Date(m.start * 1000), k = dayKey(d);
+    if (k !== last) {
+      out += `<div class="daysplit"><b>${d.getMonth() + 1}月${d.getDate()}日</b>${WEEK[d.getDay()]}${k === todayKey ? '<span class="today">今天</span>' : ""}</div>`;
+      last = k;
+    }
+    out += badmintonRow(m);
+  }
+  return out;
+}
+
+function badmintonRow(m) {
+  const d = new Date(m.start * 1000);
+  const hasScore = m.scoreHome != null && m.scoreAway != null;
+  const sets = m.state === "live" ? `<span class="dot"></span>${hasScore ? `${esc(m.scoreHome)}–${esc(m.scoreAway)}` : "LIVE"}`
+    : hasScore ? `${esc(m.scoreHome)}–${esc(m.scoreAway)}` : '<span class="dash">—</span>';
+  const player = (name, country) => `${esc(name)}${country ? `<span class="flag">${esc(country)}</span>` : ""}`;
+  return `
+    <div class="bmrow${m.state === "finished" ? " done" : ""}${confirmed[m.id] ? " confirmed" : ""}">
+      <div class="time">${hm(d)}</div>
+      <div>
+        <div class="kind">${esc(m.tournament)} · ${esc(m.event)}${m.round ? `<span class="round">${esc(m.round)}</span>` : ""}${m.court ? `<span class="court">${esc(m.court)}</span>` : ""}</div>
+        <div class="players"><a href="${esc(m.url)}" target="_blank" rel="noopener">${player(m.home, m.homeCountry)}<span class="vs">vs</span>${player(m.away, m.awayCountry)}</a></div>
+      </div>
+      <div class="sets ${m.state === "live" ? "state live" : ""}">${sets}${m.games && m.games.length ? `<span class="games">${esc(m.games.join(", "))}</span>` : ""}</div>
+      <button class="confirm" type="button" data-id="${esc(m.id)}" aria-pressed="${!!confirmed[m.id]}"${pendingId === m.id ? " disabled" : ""}>${confirmed[m.id] ? "✓ 已确认" : "确认要播"}</button>
+      ${channelPicker(m)}
+    </div>`;
+}
+
+function row(m) {
+  const d = new Date(m.start * 1000);
+  const hasScore = m.scoreHome != null && m.scoreAway != null;
+  let state = '<span class="dash">—</span>';
+  if (m.state === "live") state = `<span class="dot"></span>${hasScore ? `${esc(m.scoreHome)}–${esc(m.scoreAway)}` : "LIVE"}`;
+  else if (m.state === "finished" && hasScore) state = `${esc(m.scoreHome)}–${esc(m.scoreAway)}<span class="ft">完场</span>`;
+  const [cls, label] = LINK[m.linkStatus] || ["none", "未列出"];
+  return `
+    <div class="row${m.state === "finished" ? " done" : ""}${confirmed[m.id] ? " confirmed" : ""}">
+      <div class="time">${hm(d)}</div>
+      <div class="main">
+        <div class="comp"><span class="cat">${esc(m.category)}</span><span>${esc(m.country)} · ${esc(m.competition)}</span></div>
+        <div class="teams"><a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.home)}<span class="vs">vs</span>${esc(m.away)}</a></div>
+      </div>
+      <div class="state${m.state === "live" ? " live" : ""}">${state}</div>
+      <div class="link ${cls}" title="${m.linkCheckedAt ? "最后检查 " + hm(new Date(m.linkCheckedAt * 1000)) : "PandaScore 尚未列出这场比赛"}">${label}</div>
+      <button class="confirm" type="button" data-id="${esc(m.id)}" aria-pressed="${!!confirmed[m.id]}"${pendingId === m.id ? " disabled" : ""}>${confirmed[m.id] ? "✓ 已确认" : "确认要播"}</button>
+      ${channelPicker(m)}
+      ${streams(m)}
+    </div>`;
+}
+
+function channelPicker(m) {
+  const c = confirmed[m.id];
+  if (!c || m.state === "finished") return "";
+  if (!channels.length) return `<div class="chan"><span class="hint">还没有直播频道：在 Mac 上打开「Telegram 发帖设置」选择可以直播的频道。</span></div>`;
+  const known = channels.some(ch => ch.key === c.channel);
+  const options = [`<option value="">不自动开播</option>`,
+    ...channels.map(ch => `<option value="${esc(ch.key)}"${ch.key === c.channel ? " selected" : ""}>${esc(ch.title)}</option>`),
+    ...(c.channel && !known ? [`<option value="${esc(c.channel)}" selected>（已移除的频道）</option>`] : [])];
+  const clash = clashes[m.id];
+  const note = clash ? `<span class="warn">⚠ 和 ${esc(clash.join("、"))} 用同一个频道撞时间，请换一个频道（否则较早开赛的先播，另一场要等它结束）</span>`
+    : c.channel ? (known ? `<span class="hint">开赛前 15 分钟、信号生成后自动开播</span>` : `<span class="warn">这个频道已不在直播频道列表里，不会开播</span>`)
+    : "";
+  const sookaUrl = c.sooka_url || "";
+  const sookaHint = sookaUrl
+    ? `<span class="hint">优先走 sooka 浏览器源（Firefox + OBS），拉不到才回退 PandaScore</span>`
+    : `<span class="hint">填了 sooka 直播页 URL 就改走 sooka 源；留空走原来的 PandaScore 推流</span>`;
+  return `<div class="chan"><label for="chan-${esc(m.id)}">直播频道</label>
+    <select id="chan-${esc(m.id)}" data-id="${esc(m.id)}"${!token || pendingId === m.id ? " disabled" : ""}>${options.join("")}</select>${note}</div>
+    <div class="chan"><label for="sooka-${esc(m.id)}">sooka URL</label>
+    <input id="sooka-${esc(m.id)}" data-id="${esc(m.id)}" type="url" placeholder="https://sooka.my/channel/…" value="${esc(sookaUrl)}"${!token || pendingId === m.id ? " disabled" : ""}>${sookaHint}</div>`;
+}
+
+function streams(m) {
+  const sets = (m.streams || []).filter(x => x.rtmp || x.m3u8 || x.flv);
+  if (!sets.length) return "";
+  const line = (kind, url) => url ? `
+    <div class="url"><span class="kind">${kind}</span><code>${esc(url)}</code><button class="copy" type="button" data-url="${esc(url)}">复制</button></div>` : "";
+  return `
+    <details class="streams" id="streams-${esc(m.id)}">
+      <summary>推流链接${sets.length > 1 ? `（${sets.length} 组）` : ""}</summary>
+      ${sets.map(x => `<div class="set">${sets.length > 1 && x.label ? `<div class="set-label">${esc(x.label)}</div>` : ""}${line("RTMP", x.rtmp)}${line("M3U8", x.m3u8)}${line("FLV", x.flv)}</div>`).join("")}
+    </details>`;
+}
+
+document.getElementById("days").addEventListener("click", async e => {
+  const b = e.target.closest("button.copy");
+  if (!b) return;
+  try {
+    await navigator.clipboard.writeText(b.dataset.url);
+    b.textContent = "已复制";
+  } catch (err) {
+    const code = b.previousElementSibling;
+    getSelection().selectAllChildren(code);
+    b.textContent = "请按 Cmd+C";
+  }
+  b.classList.add("done");
+  setTimeout(() => { b.textContent = "复制"; b.classList.remove("done"); }, 1800);
+});
+
+const b64decode = b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g, "")), c => c.charCodeAt(0)));
+// `String.fromCharCode(...bytes)` spreads every byte as a function argument, which overflows
+// V8's parameter cap once confirmed.json grows past ~65kB (the file is now ~170kB after a
+// tournament's worth of confirms). Build the binary string one byte at a time — slower but
+// never trips the stack limit regardless of file size.
+const b64encode = t => {
+  const bytes = new TextEncoder().encode(t);
+  let s = "";
+  for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+  return btoa(s);
+};
+
+function setSync(html, isErr = false) {
+  const el = document.getElementById("sync");
+  el.innerHTML = html;
+  el.classList.toggle("err", isErr);
+}
+
+function syncIdle() {
+  const n = Object.keys(confirmed).length;
+  setSync(token
+    ? `确认记录已同步 · 共 ${n} 场 · <button type="button" id="forget-token">在这台设备停用</button>`
+    : `确认记录只读 · <button type="button" id="setup-token">在这台设备开启确认功能</button>`);
+}
+
+async function loadRepoFile(path) {
+  const headers = { Accept: "application/vnd.github+json" };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${path}?ref=main&t=${Date.now()}`, { headers, cache: "no-store" });
+  if (r.status === 404) return null;
+  if (r.status === 401) throw Object.assign(new Error("token"), { code: 401 });
+  if (!r.ok) throw new Error(`GitHub ${r.status}`);
+  return r.json();
+}
+
+async function loadConfirmed() {
+  const [j, ch] = await Promise.all([loadRepoFile(CONFIRM_PATH), loadRepoFile(CHANNELS_PATH).catch(() => null)]);
+  confirmedSha = j ? j.sha : null;
+  confirmed = j ? JSON.parse(b64decode(j.content) || "{}") : {};
+  if (ch) channels = JSON.parse(b64decode(ch.content) || "[]");
+}
+
+async function saveConfirmed(message) {
+  const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${CONFIRM_PATH}`, {
+    method: "PUT",
+    headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify({
+      message, branch: "main",
+      content: b64encode(JSON.stringify(confirmed, null, 1) + "\n"),
+      ...(confirmedSha ? { sha: confirmedSha } : {}),
+    }),
+  });
+  if (r.status === 409 || r.status === 422) throw Object.assign(new Error("conflict"), { code: 409 });
+  if (r.status === 401 || r.status === 403 || r.status === 404) throw Object.assign(new Error("token"), { code: 401 });
+  if (!r.ok) throw new Error(`GitHub ${r.status}`);
+  confirmedSha = (await r.json()).content.sha;
+}
+
+// apply() changes `confirmed` in place and must give the same result when run again on a reloaded list.
+async function change(id, message, apply) {
+  pendingId = id;
+  render();
+  setSync("正在保存…");
+  try {
+    apply();
+    try {
+      await saveConfirmed(message);
+    } catch (e) {
+      if (e.code !== 409) throw e;
+      // Another device saved in between: reload its list, reapply this change, save once more.
+      await loadConfirmed();
+      apply();
+      await saveConfirmed(message);
+    }
+    pendingId = null;
+    render();
+    syncIdle();
+  } catch (e) {
+    pendingId = null;
+    await loadConfirmed().catch(() => {});
+    render();
+    if (e.code === 401) setSync('保存失败：GitHub token 无效或没有写入权限。<button type="button" id="setup-token">重新设置</button>', true);
+    else setSync(`保存失败（${esc(e.message)}），请检查网络后再点一次。`, true);
+  }
+}
+
+const badmintonMatch = id => ((DATA && DATA.badminton) || []).find(m => m.id === id);
+const f1Event = id => ((DATA && DATA.f1) || []).find(e => e.id === id);
+const scheduleItem = id => DATA.matches.find(x => x.id === id) || badmintonMatch(id) || f1Event(id);
+const itemLabel = m => m.gp ? `${m.gp} ${m.session}` : `${m.home} vs ${m.away}`;
+
+// Badminton court → Live爆羽球 channel. Clicking 确认要播 on a badminton row auto-picks the
+// matching channel so operators don't have to touch the dropdown; a different channel can still
+// be chosen afterwards and it overrides this default.
+const COURT_CHANNEL = {
+  "Court 1": "channel:3681698340",
+  "Court 2": "channel:3356970387",
+  "Court 3": "channel:4407974810",
+  "Court 4": "channel:4299910752",
+};
+
+function confirmEntry(m) {
+  const t = Math.floor(Date.now() / 1000);
+  if (m.gp) return { sport: "f1", gp: m.gp, session: m.session, channel_hint: m.channel, start: m.start, confirmedAt: t };
+  if (m.tournament) {
+    const e = { sport: "badminton", match: `${m.home} vs ${m.away}`, tournament: m.tournament, event: m.event, start: m.start, confirmedAt: t };
+    const chan = COURT_CHANNEL[m.court];
+    if (chan) e.channel = chan;
+    return e;
+  }
+  return { match: `${m.home} vs ${m.away}`, competition: m.competition, start: m.start, confirmedAt: t };
+}
+
+function toggleConfirm(id) {
+  const wanted = !confirmed[id];
+  if (id.startsWith("bwf:")) {
+    const name = id.slice(4);
+    const ms = ((DATA && DATA.badminton) || []).filter(m => m.tournament === name && m.state !== "finished");
+    const turnOn = !ms.every(m => confirmed[m.id]);
+    return change(id, `${turnOn ? "Confirm" : "Unconfirm"} every match of badminton ${name}`, () => {
+      for (const m of ms) {
+        if (!turnOn) delete confirmed[m.id];
+        else if (!confirmed[m.id]) confirmed[m.id] = confirmEntry(m);
+      }
+    });
+  }
+  if (id.startsWith("f1gp:")) {
+    const name = id.slice(5);
+    const es = ((DATA && DATA.f1) || []).filter(e => e.gp === name && e.state !== "finished");
+    const turnOn = !es.every(e => confirmed[e.id]);
+    return change(id, `${turnOn ? "Confirm" : "Unconfirm"} every session of F1 ${name}`, () => {
+      for (const e of es) {
+        if (!turnOn) delete confirmed[e.id];
+        else if (!confirmed[e.id]) confirmed[e.id] = confirmEntry(e);
+      }
+    });
+  }
+  const m = scheduleItem(id);
+  return change(id, `${wanted ? "Confirm" : "Unconfirm"} ${itemLabel(m)}`, () => {
+    if (!wanted) delete confirmed[id];
+    else if (!confirmed[id]) confirmed[id] = confirmEntry(m);
+  });
+}
+
+function setChannel(id, key) {
+  const m = scheduleItem(id);
+  const title = (channels.find(ch => ch.key === key) || {}).title || "none";
+  return change(id, `Live channel for ${itemLabel(m)}: ${title}`, () => {
+    if (!confirmed[id]) return;
+    if (key) confirmed[id].channel = key; else delete confirmed[id].channel;
+  });
+}
+
+function setSookaUrl(id, url) {
+  const m = scheduleItem(id);
+  const trimmed = (url || "").trim();
+  return change(id, `${trimmed ? "Set" : "Clear"} sooka URL for ${itemLabel(m)}`, () => {
+    if (!confirmed[id]) return;
+    if (trimmed) confirmed[id].sooka_url = trimmed; else delete confirmed[id].sooka_url;
+  });
+}
+
+const dialog = document.getElementById("token-dialog");
+function openTokenDialog() {
+  document.getElementById("token-input").value = "";
+  dialog.showModal();
+}
+document.getElementById("token-cancel").addEventListener("click", () => dialog.close());
+dialog.addEventListener("close", () => { if (!token) pendingId = null; });
+document.getElementById("token-form").addEventListener("submit", async () => {
+  token = document.getElementById("token-input").value.trim();
+  try { localStorage.setItem("fs-gh-token", token); } catch (e) {}
+  const id = pendingId;
+  pendingId = null;
+  await refreshConfirmed();
+  if (id && token) toggleConfirm(id);
+});
+
+document.getElementById("sync").addEventListener("click", e => {
+  if (e.target.id === "setup-token") openTokenDialog();
+  if (e.target.id === "forget-token") {
+    token = "";
+    try { localStorage.removeItem("fs-gh-token"); } catch (e) {}
+    syncIdle();
+  }
+});
+
+document.getElementById("days").addEventListener("change", e => {
+  const sel = e.target.closest(".chan select");
+  if (sel && token) setChannel(sel.dataset.id, sel.value);
+  const inp = e.target.closest(".chan input[type=url]");
+  if (inp && token) setSookaUrl(inp.dataset.id, inp.value);
+});
+
+document.getElementById("days").addEventListener("click", e => {
+  const b = e.target.closest("button.confirm");
+  if (!b || b.disabled) return;
+  if (!token) { pendingId = b.dataset.id; openTokenDialog(); return; }
+  toggleConfirm(b.dataset.id);
+});
+
+async function refreshConfirmed() {
+  try {
+    await loadConfirmed();
+    render();
+    syncIdle();
+  } catch (e) {
+    if (e.code === 401) setSync('GitHub token 已失效。<button type="button" id="setup-token">重新设置</button>', true);
+    else setSync("暂时读不到确认记录（GitHub 连接问题），稍后会自动重试。", true);
+  }
+}
+
+document.getElementById("only-confirmed").addEventListener("change", e => {
+  onlyConfirmed = e.target.checked;
+  try { localStorage.setItem("fs-confirmed", onlyConfirmed ? "1" : "0"); } catch (e) {}
+  render();
+});
+document.addEventListener("visibilitychange", () => { if (!document.hidden && pendingId === null) refreshConfirmed(); });
+
+document.getElementById("chips").addEventListener("click", e => {
+  const b = e.target.closest("button[data-cat]");
+  if (!b) return;
+  filter = b.dataset.cat;
+  try { localStorage.setItem("fs-filter", filter); } catch (e) {}
+  render();
+});
+document.getElementById("only-linked").addEventListener("change", e => {
+  onlyLinked = e.target.checked;
+  try { localStorage.setItem("fs-linked", onlyLinked ? "1" : "0"); } catch (e) {}
+  render();
+});
+
+render();
+refreshConfirmed();
+</script>

@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>足球赛程信号源</title>
+<title>Football schedule · sources</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap">
@@ -166,50 +166,56 @@
 <div class="wrap">
   <header class="top">
     <div>
-      <h1>足球赛程 · 信号源</h1>
+      <h1>Football schedule · sources</h1>
       <div class="meta" id="updated"></div>
       <div class="sync" id="sync" aria-live="polite"></div>
-      <div class="sync"><a href="http://127.0.0.1:8765/" target="_blank" rel="noopener" style="color:var(--accent)">Telegram 发帖设置</a>（只在运行脚本的 Mac 上打开）</div>
+      <div class="sync"><a href="http://127.0.0.1:8765/" target="_blank" rel="noopener" style="color:var(--accent)">Telegram post settings</a> (opens only on the Mac running the scripts)</div>
     </div>
   </header>
   <div class="summary" id="summary"></div>
 
-  <nav class="bar" aria-label="筛选">
+  <nav class="bar" aria-label="Filter">
     <div id="chips" style="display:flex;flex-wrap:wrap;gap:8px"></div>
-    <label class="toggle"><input type="checkbox" id="only-linked"> 只看有信号源</label>
-    <label class="toggle" style="margin-left:0"><input type="checkbox" id="only-confirmed"> 只看已确认</label>
+    <label class="toggle"><input type="checkbox" id="only-linked"> Only with source</label>
+    <label class="toggle" style="margin-left:0"><input type="checkbox" id="only-confirmed"> Only confirmed</label>
   </nav>
 
   <main id="days"></main>
 
   <dialog id="token-dialog">
     <form method="dialog" id="token-form">
-      <h3>在这台设备开启确认功能</h3>
-      <p style="margin:0;font-size:13px">确认记录保存在你的 GitHub 仓库，所有设备都会同步。每台设备只需要设置一次。</p>
+      <h3>Enable confirming on this device</h3>
+      <p style="margin:0;font-size:13px">Confirmations are saved in your GitHub repo and sync to every device. Each device needs this once.</p>
       <ol>
-        <li>打开 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub 新建 Fine-grained token</a></li>
-        <li>Repository access 选 <b>Only select repositories</b> → <b>football-schedule</b></li>
-        <li>Permissions → Repository permissions → <b>Contents</b> 选 <b>Read and write</b></li>
-        <li>生成后复制 token，贴到下面</li>
+        <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub: new fine-grained token</a></li>
+        <li>Repository access: <b>Only select repositories</b> → <b>football-schedule</b></li>
+        <li>Permissions → Repository permissions → <b>Contents</b>: <b>Read and write</b></li>
+        <li>Generate it, copy the token and paste it below</li>
       </ol>
       <input id="token-input" type="password" placeholder="github_pat_..." autocomplete="off" required>
       <div class="actions">
-        <button type="button" id="token-cancel">取消</button>
-        <button type="submit" class="primary">保存</button>
+        <button type="button" id="token-cancel">Cancel</button>
+        <button type="submit" class="primary">Save</button>
       </div>
     </form>
   </dialog>
 
-  <p class="foot">赛程来自 Flashscore，只包括英超、英格兰联赛杯（EFL Cup）、欧冠、欧联、东盟杯（FIFA ASEAN Cup）、马来西亚所有联赛，以及有马来西亚球队参加的比赛。信号源状态来自 PandaScore，网站一般只在开赛前几小时才列出比赛，所以较晚的比赛会先显示「未列出」。推流链接带签名，大约 24 小时后失效，赛程每 10 分钟自动刷新，每次显示今天起 7 天内的比赛。时间按你设备的时区显示。</p>
+  <p class="foot">Fixtures come from Flashscore and cover only the Premier League, EFL Cup, Champions League, Europa League, FIFA ASEAN Cup, all Malaysian leagues, and matches with a Malaysian team. Source status comes from PandaScore, which usually lists a match only a few hours before kick-off, so later matches show "Not listed" at first. Stream links are signed and expire after about 24 hours. The schedule refreshes every 10 minutes and shows 7 days from today. Times are in your device's time zone.</p>
 </div>
 
 <script>
-const DATA = {"matches": [{"id": "trVrmRq2", "start": 1798288200, "category": "英超", "country": "England", "competition": "Premier League", "home": "Aston Villa", "away": "Leeds", "homeTeam": {"id": "W00wmLO0", "slug": "aston-villa"}, "awayTeam": {"id": "tUxUbLR2", "slug": "leeds"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/trVrmRq2/", "linkStatus": null, "linkCheckedAt": null}, {"id": "CpC83nUr", "start": 1798297200, "category": "英超", "country": "England", "competition": "Premier League", "home": "Everton", "away": "Sunderland", "homeTeam": {"id": "KluSTr9s", "slug": "everton"}, "awayTeam": {"id": "WSzc94ws", "slug": "sunderland"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/CpC83nUr/", "linkStatus": null, "linkCheckedAt": null}, {"id": "pCPF1Qbe", "start": 1798297200, "category": "英超", "country": "England", "competition": "Premier League", "home": "Fulham", "away": "Brighton", "homeTeam": {"id": "69ZiU2Om", "slug": "fulham"}, "awayTeam": {"id": "2XrRecc3", "slug": "brighton"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/pCPF1Qbe/", "linkStatus": null, "linkCheckedAt": null}, {"id": "pWF9N7LE", "start": 1798297200, "category": "英超", "country": "England", "competition": "Premier League", "home": "Ipswich", "away": "Brentford", "homeTeam": {"id": "thqhB2MB", "slug": "ipswich"}, "awayTeam": {"id": "xYe7DwID", "slug": "brentford"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/pWF9N7LE/", "linkStatus": null, "linkCheckedAt": null}, {"id": "fP7eE3r1", "start": 1798297200, "category": "英超", "country": "England", "competition": "Premier League", "home": "Tottenham", "away": "Bournemouth", "homeTeam": {"id": "UDg08Ohm", "slug": "tottenham"}, "awayTeam": {"id": "OtpNdwrc", "slug": "bournemouth"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/fP7eE3r1/", "linkStatus": null, "linkCheckedAt": null}, {"id": "hxTNa4T7", "start": 1798306200, "category": "英超", "country": "England", "competition": "Premier League", "home": "Hull", "away": "Liverpool", "homeTeam": {"id": "S66R0t75", "slug": "hull-city"}, "awayTeam": {"id": "lId4TMwf", "slug": "liverpool"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/hxTNa4T7/", "linkStatus": null, "linkCheckedAt": null}, {"id": "MB9mGPDl", "start": 1798315200, "category": "英超", "country": "England", "competition": "Premier League", "home": "Newcastle", "away": "Manchester City", "homeTeam": {"id": "p6ahwuwJ", "slug": "newcastle-utd"}, "awayTeam": {"id": "Wtn9Stg0", "slug": "manchester-city"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/MB9mGPDl/", "linkStatus": null, "linkCheckedAt": null}, {"id": "GxZxK5Mb", "start": 1798373700, "category": "马来西亚联赛", "country": "Malaysia", "competition": "Super League", "home": "Kuching City FC", "away": "Star City", "homeTeam": {"id": "EqLgadT1", "slug": "kuching-city-fc"}, "awayTeam": {"id": "Ghf0ihRI", "slug": "star-city"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/GxZxK5Mb/", "linkStatus": null, "linkCheckedAt": null}, {"id": "KAaBLIc3", "start": 1798376400, "category": "马来西亚联赛", "country": "Malaysia", "competition": "Super League", "home": "Kelantan Red Warrior", "away": "Melaka FC", "homeTeam": {"id": "0A9cqudM", "slug": "kelantan-red-warrior"}, "awayTeam": {"id": "d4mW0ZS6", "slug": "melaka-fc"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/KAaBLIc3/", "linkStatus": null, "linkCheckedAt": null}, {"id": "8lNUAUy9", "start": 1798380000, "category": "英超", "country": "England", "competition": "Premier League", "home": "Coventry", "away": "Chelsea", "homeTeam": {"id": "GOvB22xg", "slug": "coventry"}, "awayTeam": {"id": "4fGZN2oK", "slug": "chelsea"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/8lNUAUy9/", "linkStatus": null, "linkCheckedAt": null}, {"id": "hdJHLojR", "start": 1798389000, "category": "英超", "country": "England", "competition": "Premier League", "home": "Manchester Utd", "away": "Nottingham", "homeTeam": {"id": "ppjDR086", "slug": "manchester-united"}, "awayTeam": {"id": "UsushcZr", "slug": "nottingham"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/hdJHLojR/", "linkStatus": null, "linkCheckedAt": null}, {"id": "GEQx986L", "start": 1798398000, "category": "英超", "country": "England", "competition": "Premier League", "home": "Crystal Palace", "away": "Arsenal", "homeTeam": {"id": "AovF1Mia", "slug": "crystal-palace"}, "awayTeam": {"id": "hA1Zm19f", "slug": "arsenal"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/GEQx986L/", "linkStatus": null, "linkCheckedAt": null}, {"id": "hMlqPKdJ", "start": 1798572600, "category": "英超", "country": "England", "competition": "Premier League", "home": "Hull", "away": "Leeds", "homeTeam": {"id": "S66R0t75", "slug": "hull-city"}, "awayTeam": {"id": "tUxUbLR2", "slug": "leeds"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/hMlqPKdJ/", "linkStatus": null, "linkCheckedAt": null}, {"id": "GWmGwKBC", "start": 1798572600, "category": "英超", "country": "England", "competition": "Premier League", "home": "Tottenham", "away": "Brighton", "homeTeam": {"id": "UDg08Ohm", "slug": "tottenham"}, "awayTeam": {"id": "2XrRecc3", "slug": "brighton"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/GWmGwKBC/", "linkStatus": null, "linkCheckedAt": null}, {"id": "CrmTS2cf", "start": 1798575300, "category": "英超", "country": "England", "competition": "Premier League", "home": "Everton", "away": "Manchester City", "homeTeam": {"id": "KluSTr9s", "slug": "everton"}, "awayTeam": {"id": "Wtn9Stg0", "slug": "manchester-city"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/CrmTS2cf/", "linkStatus": null, "linkCheckedAt": null}, {"id": "4zmiYes9", "start": 1798632900, "category": "马来西亚联赛", "country": "Malaysia", "competition": "Super League", "home": "Kuching City FC", "away": "Penang", "homeTeam": {"id": "EqLgadT1", "slug": "kuching-city-fc"}, "awayTeam": {"id": "YDrUEgY3", "slug": "penang"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/4zmiYes9/", "linkStatus": null, "linkCheckedAt": null}, {"id": "Ue3kzo5K", "start": 1798659000, "category": "英超", "country": "England", "competition": "Premier League", "home": "Coventry", "away": "Brentford", "homeTeam": {"id": "GOvB22xg", "slug": "coventry"}, "awayTeam": {"id": "xYe7DwID", "slug": "brentford"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/Ue3kzo5K/", "linkStatus": null, "linkCheckedAt": null}, {"id": "QRlLUOSs", "start": 1798659000, "category": "英超", "country": "England", "competition": "Premier League", "home": "Crystal Palace", "away": "Bournemouth", "homeTeam": {"id": "AovF1Mia", "slug": "crystal-palace"}, "awayTeam": {"id": "OtpNdwrc", "slug": "bournemouth"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/QRlLUOSs/", "linkStatus": null, "linkCheckedAt": null}, {"id": "K8jyRtS6", "start": 1798659000, "category": "英超", "country": "England", "competition": "Premier League", "home": "Fulham", "away": "Arsenal", "homeTeam": {"id": "69ZiU2Om", "slug": "fulham"}, "awayTeam": {"id": "hA1Zm19f", "slug": "arsenal"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/K8jyRtS6/", "linkStatus": null, "linkCheckedAt": null}, {"id": "zgn0s2Cm", "start": 1798659000, "category": "英超", "country": "England", "competition": "Premier League", "home": "Manchester Utd", "away": "Sunderland", "homeTeam": {"id": "ppjDR086", "slug": "manchester-united"}, "awayTeam": {"id": "WSzc94ws", "slug": "sunderland"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/zgn0s2Cm/", "linkStatus": null, "linkCheckedAt": null}, {"id": "86p8uts0", "start": 1798659000, "category": "英超", "country": "England", "competition": "Premier League", "home": "Newcastle", "away": "Nottingham", "homeTeam": {"id": "p6ahwuwJ", "slug": "newcastle-utd"}, "awayTeam": {"id": "UsushcZr", "slug": "nottingham"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/86p8uts0/", "linkStatus": null, "linkCheckedAt": null}, {"id": "2kB3CsDD", "start": 1798661700, "category": "英超", "country": "England", "competition": "Premier League", "home": "Aston Villa", "away": "Liverpool", "homeTeam": {"id": "W00wmLO0", "slug": "aston-villa"}, "awayTeam": {"id": "lId4TMwf", "slug": "liverpool"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/2kB3CsDD/", "linkStatus": null, "linkCheckedAt": null}, {"id": "KStVnOlQ", "start": 1798661700, "category": "英超", "country": "England", "competition": "Premier League", "home": "Ipswich", "away": "Chelsea", "homeTeam": {"id": "thqhB2MB", "slug": "ipswich"}, "awayTeam": {"id": "4fGZN2oK", "slug": "chelsea"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/KStVnOlQ/", "linkStatus": null, "linkCheckedAt": null}, {"id": "EVuRHc6j", "start": 1798833600, "category": "英超", "country": "England", "competition": "Premier League", "home": "Leeds", "away": "Everton", "homeTeam": {"id": "tUxUbLR2", "slug": "leeds"}, "awayTeam": {"id": "KluSTr9s", "slug": "everton"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/EVuRHc6j/", "linkStatus": null, "linkCheckedAt": null}], "badminton": [], "f1": [], "generatedAt": 1798204886};
+const DATA = {"matches": [{"id": "trVrmRq2", "start": 1798288200, "category": "英超", "country": "England", "competition": "Premier League", "home": "Aston Villa", "away": "Leeds", "homeTeam": {"id": "W00wmLO0", "slug": "aston-villa"}, "awayTeam": {"id": "tUxUbLR2", "slug": "leeds"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/trVrmRq2/", "linkStatus": null, "linkCheckedAt": null}, {"id": "CpC83nUr", "start": 1798297200, "category": "英超", "country": "England", "competition": "Premier League", "home": "Everton", "away": "Sunderland", "homeTeam": {"id": "KluSTr9s", "slug": "everton"}, "awayTeam": {"id": "WSzc94ws", "slug": "sunderland"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/CpC83nUr/", "linkStatus": null, "linkCheckedAt": null}, {"id": "pCPF1Qbe", "start": 1798297200, "category": "英超", "country": "England", "competition": "Premier League", "home": "Fulham", "away": "Brighton", "homeTeam": {"id": "69ZiU2Om", "slug": "fulham"}, "awayTeam": {"id": "2XrRecc3", "slug": "brighton"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/pCPF1Qbe/", "linkStatus": null, "linkCheckedAt": null}, {"id": "pWF9N7LE", "start": 1798297200, "category": "英超", "country": "England", "competition": "Premier League", "home": "Ipswich", "away": "Brentford", "homeTeam": {"id": "thqhB2MB", "slug": "ipswich"}, "awayTeam": {"id": "xYe7DwID", "slug": "brentford"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/pWF9N7LE/", "linkStatus": null, "linkCheckedAt": null}, {"id": "fP7eE3r1", "start": 1798297200, "category": "英超", "country": "England", "competition": "Premier League", "home": "Tottenham", "away": "Bournemouth", "homeTeam": {"id": "UDg08Ohm", "slug": "tottenham"}, "awayTeam": {"id": "OtpNdwrc", "slug": "bournemouth"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/fP7eE3r1/", "linkStatus": null, "linkCheckedAt": null}, {"id": "hxTNa4T7", "start": 1798306200, "category": "英超", "country": "England", "competition": "Premier League", "home": "Hull", "away": "Liverpool", "homeTeam": {"id": "S66R0t75", "slug": "hull-city"}, "awayTeam": {"id": "lId4TMwf", "slug": "liverpool"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/hxTNa4T7/", "linkStatus": null, "linkCheckedAt": null}, {"id": "MB9mGPDl", "start": 1798315200, "category": "英超", "country": "England", "competition": "Premier League", "home": "Newcastle", "away": "Manchester City", "homeTeam": {"id": "p6ahwuwJ", "slug": "newcastle-utd"}, "awayTeam": {"id": "Wtn9Stg0", "slug": "manchester-city"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/MB9mGPDl/", "linkStatus": null, "linkCheckedAt": null}, {"id": "GxZxK5Mb", "start": 1798373700, "category": "马来西亚联赛", "country": "Malaysia", "competition": "Super League", "home": "Kuching City FC", "away": "Star City", "homeTeam": {"id": "EqLgadT1", "slug": "kuching-city-fc"}, "awayTeam": {"id": "Ghf0ihRI", "slug": "star-city"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/GxZxK5Mb/", "linkStatus": null, "linkCheckedAt": null}, {"id": "KAaBLIc3", "start": 1798376400, "category": "马来西亚联赛", "country": "Malaysia", "competition": "Super League", "home": "Kelantan Red Warrior", "away": "Melaka FC", "homeTeam": {"id": "0A9cqudM", "slug": "kelantan-red-warrior"}, "awayTeam": {"id": "d4mW0ZS6", "slug": "melaka-fc"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/KAaBLIc3/", "linkStatus": null, "linkCheckedAt": null}, {"id": "8lNUAUy9", "start": 1798380000, "category": "英超", "country": "England", "competition": "Premier League", "home": "Coventry", "away": "Chelsea", "homeTeam": {"id": "GOvB22xg", "slug": "coventry"}, "awayTeam": {"id": "4fGZN2oK", "slug": "chelsea"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/8lNUAUy9/", "linkStatus": null, "linkCheckedAt": null}, {"id": "hdJHLojR", "start": 1798389000, "category": "英超", "country": "England", "competition": "Premier League", "home": "Manchester Utd", "away": "Nottingham", "homeTeam": {"id": "ppjDR086", "slug": "manchester-united"}, "awayTeam": {"id": "UsushcZr", "slug": "nottingham"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/hdJHLojR/", "linkStatus": null, "linkCheckedAt": null}, {"id": "GEQx986L", "start": 1798398000, "category": "英超", "country": "England", "competition": "Premier League", "home": "Crystal Palace", "away": "Arsenal", "homeTeam": {"id": "AovF1Mia", "slug": "crystal-palace"}, "awayTeam": {"id": "hA1Zm19f", "slug": "arsenal"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/GEQx986L/", "linkStatus": null, "linkCheckedAt": null}, {"id": "hMlqPKdJ", "start": 1798572600, "category": "英超", "country": "England", "competition": "Premier League", "home": "Hull", "away": "Leeds", "homeTeam": {"id": "S66R0t75", "slug": "hull-city"}, "awayTeam": {"id": "tUxUbLR2", "slug": "leeds"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/hMlqPKdJ/", "linkStatus": null, "linkCheckedAt": null}, {"id": "GWmGwKBC", "start": 1798572600, "category": "英超", "country": "England", "competition": "Premier League", "home": "Tottenham", "away": "Brighton", "homeTeam": {"id": "UDg08Ohm", "slug": "tottenham"}, "awayTeam": {"id": "2XrRecc3", "slug": "brighton"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/GWmGwKBC/", "linkStatus": null, "linkCheckedAt": null}, {"id": "CrmTS2cf", "start": 1798575300, "category": "英超", "country": "England", "competition": "Premier League", "home": "Everton", "away": "Manchester City", "homeTeam": {"id": "KluSTr9s", "slug": "everton"}, "awayTeam": {"id": "Wtn9Stg0", "slug": "manchester-city"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/CrmTS2cf/", "linkStatus": null, "linkCheckedAt": null}, {"id": "4zmiYes9", "start": 1798632900, "category": "马来西亚联赛", "country": "Malaysia", "competition": "Super League", "home": "Kuching City FC", "away": "Penang", "homeTeam": {"id": "EqLgadT1", "slug": "kuching-city-fc"}, "awayTeam": {"id": "YDrUEgY3", "slug": "penang"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/4zmiYes9/", "linkStatus": null, "linkCheckedAt": null}, {"id": "Ue3kzo5K", "start": 1798659000, "category": "英超", "country": "England", "competition": "Premier League", "home": "Coventry", "away": "Brentford", "homeTeam": {"id": "GOvB22xg", "slug": "coventry"}, "awayTeam": {"id": "xYe7DwID", "slug": "brentford"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/Ue3kzo5K/", "linkStatus": null, "linkCheckedAt": null}, {"id": "QRlLUOSs", "start": 1798659000, "category": "英超", "country": "England", "competition": "Premier League", "home": "Crystal Palace", "away": "Bournemouth", "homeTeam": {"id": "AovF1Mia", "slug": "crystal-palace"}, "awayTeam": {"id": "OtpNdwrc", "slug": "bournemouth"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/QRlLUOSs/", "linkStatus": null, "linkCheckedAt": null}, {"id": "K8jyRtS6", "start": 1798659000, "category": "英超", "country": "England", "competition": "Premier League", "home": "Fulham", "away": "Arsenal", "homeTeam": {"id": "69ZiU2Om", "slug": "fulham"}, "awayTeam": {"id": "hA1Zm19f", "slug": "arsenal"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/K8jyRtS6/", "linkStatus": null, "linkCheckedAt": null}, {"id": "zgn0s2Cm", "start": 1798659000, "category": "英超", "country": "England", "competition": "Premier League", "home": "Manchester Utd", "away": "Sunderland", "homeTeam": {"id": "ppjDR086", "slug": "manchester-united"}, "awayTeam": {"id": "WSzc94ws", "slug": "sunderland"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/zgn0s2Cm/", "linkStatus": null, "linkCheckedAt": null}, {"id": "86p8uts0", "start": 1798659000, "category": "英超", "country": "England", "competition": "Premier League", "home": "Newcastle", "away": "Nottingham", "homeTeam": {"id": "p6ahwuwJ", "slug": "newcastle-utd"}, "awayTeam": {"id": "UsushcZr", "slug": "nottingham"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/86p8uts0/", "linkStatus": null, "linkCheckedAt": null}, {"id": "2kB3CsDD", "start": 1798661700, "category": "英超", "country": "England", "competition": "Premier League", "home": "Aston Villa", "away": "Liverpool", "homeTeam": {"id": "W00wmLO0", "slug": "aston-villa"}, "awayTeam": {"id": "lId4TMwf", "slug": "liverpool"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/2kB3CsDD/", "linkStatus": null, "linkCheckedAt": null}, {"id": "KStVnOlQ", "start": 1798661700, "category": "英超", "country": "England", "competition": "Premier League", "home": "Ipswich", "away": "Chelsea", "homeTeam": {"id": "thqhB2MB", "slug": "ipswich"}, "awayTeam": {"id": "4fGZN2oK", "slug": "chelsea"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/KStVnOlQ/", "linkStatus": null, "linkCheckedAt": null}, {"id": "EVuRHc6j", "start": 1798833600, "category": "英超", "country": "England", "competition": "Premier League", "home": "Leeds", "away": "Everton", "homeTeam": {"id": "tUxUbLR2", "slug": "leeds"}, "awayTeam": {"id": "KluSTr9s", "slug": "everton"}, "state": "scheduled", "scoreHome": null, "scoreAway": null, "url": "https://www.flashscore.com/match/EVuRHc6j/", "linkStatus": null, "linkCheckedAt": null}], "badminton": [], "f1": [], "generatedAt": 1798205262};
 const CATS = ["英超", "英格兰联赛杯", "欧冠", "欧联", "东盟杯", "马来西亚联赛", "马来西亚球队"];
 const BADMINTON = "羽毛球";  // its own tab: grouped by tournament, confirmed per tournament
 const F1 = "F1";  // its own tab: grouped by GP, sooka's beIN Sports 1 sessions
-const LINK = { "已生成": ["ok", "已生成"], "未生成": ["wait", "未生成"] };
-const WEEK = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+const LINK = { "已生成": ["ok", "Ready"], "未生成": ["wait", "Pending"] };
+const WEEK = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const dm = d => `${d.getDate()} ${MON[d.getMonth()]}`;
+// Category / status keys stay Chinese (fetch.py, telegram_live.py and panda_watcher.py use them); only the labels are English.
+const LABEL = { "全部": "All", "英超": "Premier League", "英格兰联赛杯": "EFL Cup", "欧冠": "Champions League", "欧联": "Europa League", "东盟杯": "ASEAN Cup", "马来西亚联赛": "Malaysian leagues", "马来西亚球队": "Malaysian teams", "羽毛球": "Badminton", "F1": "F1", "西甲": "La Liga", "德甲": "Bundesliga", "意甲": "Serie A", "法甲": "Ligue 1" };
+const lbl = c => LABEL[c] || c;
+const TAG = { "英超": "EPL", "英格兰联赛杯": "EFL Cup", "欧冠": "UCL", "欧联": "UEL", "东盟杯": "ASEAN", "马来西亚联赛": "MY League", "马来西亚球队": "MY team", "西甲": "La Liga", "德甲": "Bundesliga", "意甲": "Serie A", "法甲": "Ligue 1" };
 
 const REPO = "co2nut/football-schedule";
 const CONFIRM_PATH = "confirmed.json";
@@ -267,19 +273,19 @@ function render() {
   const matches = (DATA && DATA.matches) || [];
   const gen = DATA ? new Date(DATA.generatedAt * 1000) : null;
   document.getElementById("updated").innerHTML = gen
-    ? `赛程最后变动 <b>${gen.getMonth() + 1}月${gen.getDate()}日 ${hm(gen)}</b> · 每 10 分钟检查一次 · 时区 ${tzLabel()}`
-    : "暂无数据";
+    ? `Schedule last changed <b>${dm(gen)} ${hm(gen)}</b> · checked every 10 min · time zone ${tzLabel()}`
+    : "No data yet";
 
   const todayKey = dayKey(new Date());
   const visible = matches.filter(m => dayKey(new Date(m.start * 1000)) >= todayKey || m.state === "live");
 
   const count = s => visible.filter(m => m.linkStatus === s).length;
   document.getElementById("summary").innerHTML = `
-    <span><span class="n">${visible.length}</span>场比赛</span>
-    <span><span class="n">${visible.filter(m => m.state === "live").length}</span>进行中</span>
-    <span><span class="n">${count("已生成")}</span>已生成</span>
-    <span><span class="n">${count("未生成")}</span>未生成</span>
-    <span><span class="n">${visible.filter(m => confirmed[m.id]).length}</span>已确认</span>`;
+    <span><span class="n">${visible.length}</span> matches</span>
+    <span><span class="n">${visible.filter(m => m.state === "live").length}</span> live</span>
+    <span><span class="n">${count("已生成")}</span> ready</span>
+    <span><span class="n">${count("未生成")}</span> pending</span>
+    <span><span class="n">${visible.filter(m => confirmed[m.id]).length}</span> confirmed</span>`;
 
   const shuttles = ((DATA && DATA.badminton) || []).filter(m => dayKey(new Date(m.start * 1000)) >= todayKey || m.state === "live");
   const f1 = ((DATA && DATA.f1) || []).filter(e => dayKey(new Date(e.start * 1000)) >= todayKey || e.state === "live");
@@ -289,7 +295,7 @@ function render() {
       : c === BADMINTON ? shuttles.length
       : c === F1 ? f1.length
       : visible.filter(m => m.category === c).length;
-    return `<button class="chip" type="button" id="chip-${c}" data-cat="${c}" aria-pressed="${c === filter}">${c}<span class="c">${n}</span></button>`;
+    return `<button class="chip" type="button" id="chip-${c}" data-cat="${c}" aria-pressed="${c === filter}">${lbl(c)}<span class="c">${n}</span></button>`;
   }).join("");
   if (filter === BADMINTON) return renderBadminton(shuttles, todayKey);
   if (filter === F1) return renderF1(f1, todayKey);
@@ -308,14 +314,14 @@ function render() {
 
   const days = document.getElementById("days");
   if (!shown.length) {
-    days.innerHTML = `<div class="empty">${onlyConfirmed ? "还没有已确认的比赛。取消「只看已确认」后，点比赛右边的「确认要播」。"
-      : onlyLinked ? "目前没有带信号源的比赛。取消「只看有信号源」可以查看完整赛程。" : "这个分类未来几天没有比赛。"}</div>`;
+    days.innerHTML = `<div class="empty">${onlyConfirmed ? "No confirmed matches yet. Untick \"Only confirmed\", then click \"Confirm stream\" on a match."
+      : onlyLinked ? "No matches with a source right now. Untick \"Only with source\" to see the full schedule." : "No matches in this category in the next few days."}</div>`;
     return;
   }
   const open = [...days.querySelectorAll("details[open]")].map(d => d.id);
   days.innerHTML = [...groups.entries()].map(([k, g]) => `
     <section class="day">
-      <h2><span class="date">${g.date.getMonth() + 1}月${g.date.getDate()}日</span>${WEEK[g.date.getDay()]}${k === todayKey ? '<span class="today">今天</span>' : ""}</h2>
+      <h2><span class="date">${dm(g.date)}</span>${WEEK[g.date.getDay()]}${k === todayKey ? '<span class="today">Today</span>' : ""}</h2>
       <div class="list">${g.rows.map(row).join("")}</div>
     </section>`).join("");
   for (const id of open) { const d = document.getElementById(id); if (d) d.open = true; }
@@ -329,21 +335,21 @@ function renderBadminton(shuttles, todayKey) {
   }
   const days = document.getElementById("days");
   if (!tours.size) {
-    days.innerHTML = `<div class="empty">未来几天没有羽毛球比赛。</div>`;
+    days.innerHTML = `<div class="empty">No badminton in the next few days.</div>`;
     return;
   }
   days.innerHTML = [...tours.entries()].map(([name, ms]) => {
     const key = `bwf:${name}`;
     const kinds = [...new Set(ms.map(m => m.event))].join(" · ");
     const from = new Date(Math.min(...ms.map(m => m.start)) * 1000), to = new Date(Math.max(...ms.map(m => m.start)) * 1000);
-    const dates = `${from.getMonth() + 1}月${from.getDate()}日` + (dayKey(from) === dayKey(to) ? "" : ` – ${to.getMonth() + 1}月${to.getDate()}日`);
+    const dates = `${dm(from)}` + (dayKey(from) === dayKey(to) ? "" : ` – ${dm(to)}`);
     const upcoming = ms.filter(m => m.state !== "finished");
     const allOn = upcoming.length > 0 && upcoming.every(m => confirmed[m.id]);
     return `
       <section class="tour">
         <h2>${esc(name)}
-          <span class="kinds">${esc(dates)} · ${esc(kinds)} · ${ms.length} 场</span>
-          <button class="confirm" type="button" data-id="${esc(key)}" aria-pressed="${allOn}"${pendingId === key ? " disabled" : ""}>${allOn ? "✓ 全部已确认" : "全部确认"}</button>
+          <span class="kinds">${esc(dates)} · ${esc(kinds)} · ${ms.length} matches</span>
+          <button class="confirm" type="button" data-id="${esc(key)}" aria-pressed="${allOn}"${pendingId === key ? " disabled" : ""}>${allOn ? "✓ All confirmed" : "Confirm all"}</button>
         </h2>
         <div class="list">${byDay(ms, todayKey)}</div>
       </section>`;
@@ -358,21 +364,21 @@ function renderF1(events, todayKey) {
   }
   const days = document.getElementById("days");
   if (!gps.size) {
-    days.innerHTML = `<div class="empty">未来几天没有 F1 直播场次。</div>`;
+    days.innerHTML = `<div class="empty">No F1 live sessions in the next few days.</div>`;
     return;
   }
   days.innerHTML = [...gps.entries()].map(([name, es]) => {
     const key = `f1gp:${name}`;
     const from = new Date(Math.min(...es.map(e => e.start)) * 1000);
     const to = new Date(Math.max(...es.map(e => e.start)) * 1000);
-    const dates = `${from.getMonth() + 1}月${from.getDate()}日` + (dayKey(from) === dayKey(to) ? "" : ` – ${to.getMonth() + 1}月${to.getDate()}日`);
+    const dates = `${dm(from)}` + (dayKey(from) === dayKey(to) ? "" : ` – ${dm(to)}`);
     const upcoming = es.filter(e => e.state !== "finished");
     const allOn = upcoming.length > 0 && upcoming.every(e => confirmed[e.id]);
     return `
       <section class="tour">
         <h2>${esc(name)}
-          <span class="kinds">${esc(dates)} · ${es.length} 场次 · beIN Sports 1（sooka）</span>
-          <button class="confirm" type="button" data-id="${esc(key)}" aria-pressed="${allOn}"${pendingId === key ? " disabled" : ""}>${allOn ? "✓ 全部已确认" : "全部确认"}</button>
+          <span class="kinds">${esc(dates)} · ${es.length} sessions · beIN Sports 1 (sooka)</span>
+          <button class="confirm" type="button" data-id="${esc(key)}" aria-pressed="${allOn}"${pendingId === key ? " disabled" : ""}>${allOn ? "✓ All confirmed" : "Confirm all"}</button>
         </h2>
         <div class="list">${f1ByDay(es, todayKey)}</div>
       </section>`;
@@ -384,7 +390,7 @@ function f1ByDay(es, todayKey) {
   for (const e of es) {
     const d = new Date(e.start * 1000), k = dayKey(d);
     if (k !== last) {
-      out += `<div class="daysplit"><b>${d.getMonth() + 1}月${d.getDate()}日</b>${WEEK[d.getDay()]}${k === todayKey ? '<span class="today">今天</span>' : ""}</div>`;
+      out += `<div class="daysplit"><b>${dm(d)}</b>${WEEK[d.getDay()]}${k === todayKey ? '<span class="today">Today</span>' : ""}</div>`;
       last = k;
     }
     out += f1Row(e);
@@ -399,11 +405,11 @@ function f1Row(e) {
     <div class="bmrow${e.state === "finished" ? " done" : ""}${confirmed[e.id] ? " confirmed" : ""}">
       <div class="time">${hm(d)}</div>
       <div>
-        <div class="kind">${esc(e.channel)}${isRace ? '<span class="round">正赛</span>' : ""}</div>
+        <div class="kind">${esc(e.channel)}${isRace ? '<span class="round">Race</span>' : ""}</div>
         <div class="players"><a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.session)}</a></div>
       </div>
       <div class="sets"><span class="dash">—</span></div>
-      <button class="confirm" type="button" data-id="${esc(e.id)}" aria-pressed="${!!confirmed[e.id]}"${pendingId === e.id ? " disabled" : ""}>${confirmed[e.id] ? "✓ 已确认" : "确认要播"}</button>
+      <button class="confirm" type="button" data-id="${esc(e.id)}" aria-pressed="${!!confirmed[e.id]}"${pendingId === e.id ? " disabled" : ""}>${confirmed[e.id] ? "✓ Confirmed" : "Confirm stream"}</button>
       ${channelPicker(e)}
     </div>`;
 }
@@ -413,7 +419,7 @@ function byDay(ms, todayKey) {
   for (const m of ms) {
     const d = new Date(m.start * 1000), k = dayKey(d);
     if (k !== last) {
-      out += `<div class="daysplit"><b>${d.getMonth() + 1}月${d.getDate()}日</b>${WEEK[d.getDay()]}${k === todayKey ? '<span class="today">今天</span>' : ""}</div>`;
+      out += `<div class="daysplit"><b>${dm(d)}</b>${WEEK[d.getDay()]}${k === todayKey ? '<span class="today">Today</span>' : ""}</div>`;
       last = k;
     }
     out += badmintonRow(m);
@@ -435,7 +441,7 @@ function badmintonRow(m) {
         <div class="players"><a href="${esc(m.url)}" target="_blank" rel="noopener">${player(m.home, m.homeCountry)}<span class="vs">vs</span>${player(m.away, m.awayCountry)}</a></div>
       </div>
       <div class="sets ${m.state === "live" ? "state live" : ""}">${sets}${m.games && m.games.length ? `<span class="games">${esc(m.games.join(", "))}</span>` : ""}</div>
-      <button class="confirm" type="button" data-id="${esc(m.id)}" aria-pressed="${!!confirmed[m.id]}"${pendingId === m.id ? " disabled" : ""}>${confirmed[m.id] ? "✓ 已确认" : "确认要播"}</button>
+      <button class="confirm" type="button" data-id="${esc(m.id)}" aria-pressed="${!!confirmed[m.id]}"${pendingId === m.id ? " disabled" : ""}>${confirmed[m.id] ? "✓ Confirmed" : "Confirm stream"}</button>
       ${channelPicker(m)}
     </div>`;
 }
@@ -445,18 +451,18 @@ function row(m) {
   const hasScore = m.scoreHome != null && m.scoreAway != null;
   let state = '<span class="dash">—</span>';
   if (m.state === "live") state = `<span class="dot"></span>${hasScore ? `${esc(m.scoreHome)}–${esc(m.scoreAway)}` : "LIVE"}`;
-  else if (m.state === "finished" && hasScore) state = `${esc(m.scoreHome)}–${esc(m.scoreAway)}<span class="ft">完场</span>`;
-  const [cls, label] = LINK[m.linkStatus] || ["none", "未列出"];
+  else if (m.state === "finished" && hasScore) state = `${esc(m.scoreHome)}–${esc(m.scoreAway)}<span class="ft">FT</span>`;
+  const [cls, label] = LINK[m.linkStatus] || ["none", "Not listed"];
   return `
     <div class="row${m.state === "finished" ? " done" : ""}${confirmed[m.id] ? " confirmed" : ""}">
       <div class="time">${hm(d)}</div>
       <div class="main">
-        <div class="comp"><span class="cat">${esc(m.category)}</span><span>${esc(m.country)} · ${esc(m.competition)}</span></div>
+        <div class="comp"><span class="cat">${esc(TAG[m.category] || m.category)}</span><span>${esc(m.country)} · ${esc(m.competition)}</span></div>
         <div class="teams"><a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.home)}<span class="vs">vs</span>${esc(m.away)}</a></div>
       </div>
       <div class="state${m.state === "live" ? " live" : ""}">${state}</div>
-      <div class="link ${cls}" title="${m.linkCheckedAt ? "最后检查 " + hm(new Date(m.linkCheckedAt * 1000)) : "PandaScore 尚未列出这场比赛"}">${label}</div>
-      <button class="confirm" type="button" data-id="${esc(m.id)}" aria-pressed="${!!confirmed[m.id]}"${pendingId === m.id ? " disabled" : ""}>${confirmed[m.id] ? "✓ 已确认" : "确认要播"}</button>
+      <div class="link ${cls}" title="${m.linkCheckedAt ? "Last checked " + hm(new Date(m.linkCheckedAt * 1000)) : "PandaScore has not listed this match yet"}">${label}</div>
+      <button class="confirm" type="button" data-id="${esc(m.id)}" aria-pressed="${!!confirmed[m.id]}"${pendingId === m.id ? " disabled" : ""}>${confirmed[m.id] ? "✓ Confirmed" : "Confirm stream"}</button>
       ${channelPicker(m)}
       ${streams(m)}
     </div>`;
@@ -465,20 +471,20 @@ function row(m) {
 function channelPicker(m) {
   const c = confirmed[m.id];
   if (!c || m.state === "finished") return "";
-  if (!channels.length) return `<div class="chan"><span class="hint">还没有直播频道：在 Mac 上打开「Telegram 发帖设置」选择可以直播的频道。</span></div>`;
+  if (!channels.length) return `<div class="chan"><span class="hint">No live channels yet: on the Mac, open "Telegram post settings" and choose the channels that can go live.</span></div>`;
   const known = channels.some(ch => ch.key === c.channel);
-  const options = [`<option value="">不自动开播</option>`,
+  const options = [`<option value="">Don't auto-start</option>`,
     ...channels.map(ch => `<option value="${esc(ch.key)}"${ch.key === c.channel ? " selected" : ""}>${esc(ch.title)}</option>`),
-    ...(c.channel && !known ? [`<option value="${esc(c.channel)}" selected>（已移除的频道）</option>`] : [])];
+    ...(c.channel && !known ? [`<option value="${esc(c.channel)}" selected>(removed channel)</option>`] : [])];
   const clash = clashes[m.id];
-  const note = clash ? `<span class="warn">⚠ 和 ${esc(clash.join("、"))} 用同一个频道撞时间，请换一个频道（否则较早开赛的先播，另一场要等它结束）</span>`
-    : c.channel ? (known ? `<span class="hint">开赛前 15 分钟、信号生成后自动开播</span>` : `<span class="warn">这个频道已不在直播频道列表里，不会开播</span>`)
+  const note = clash ? `<span class="warn">⚠ Same channel and overlapping time as ${esc(clash.join(", "))}. Pick another channel (otherwise the earlier match streams and this one waits until it ends)</span>`
+    : c.channel ? (known ? `<span class="hint">Starts automatically 15 min before kick-off once the source is ready</span>` : `<span class="warn">This channel is no longer in the live channel list, so it will not start</span>`)
     : "";
   const sookaUrl = c.sooka_url || "";
   const sookaHint = sookaUrl
-    ? `<span class="hint">优先走 sooka 浏览器源（Firefox + OBS），拉不到才回退 PandaScore</span>`
-    : `<span class="hint">填了 sooka 直播页 URL 就改走 sooka 源；留空走原来的 PandaScore 推流</span>`;
-  return `<div class="chan"><label for="chan-${esc(m.id)}">直播频道</label>
+    ? `<span class="hint">Uses the sooka browser source first; falls back to PandaScore if it fails</span>`
+    : `<span class="hint">Enter a sooka watch URL to use sooka; leave empty to use the PandaScore stream</span>`;
+  return `<div class="chan"><label for="chan-${esc(m.id)}">Live channel</label>
     <select id="chan-${esc(m.id)}" data-id="${esc(m.id)}"${!token || pendingId === m.id ? " disabled" : ""}>${options.join("")}</select>${note}</div>
     <div class="chan"><label for="sooka-${esc(m.id)}">sooka URL</label>
     <input id="sooka-${esc(m.id)}" data-id="${esc(m.id)}" type="url" placeholder="https://sooka.my/channel/…" value="${esc(sookaUrl)}"${!token || pendingId === m.id ? " disabled" : ""}>${sookaHint}</div>`;
@@ -488,10 +494,10 @@ function streams(m) {
   const sets = (m.streams || []).filter(x => x.rtmp || x.m3u8 || x.flv);
   if (!sets.length) return "";
   const line = (kind, url) => url ? `
-    <div class="url"><span class="kind">${kind}</span><code>${esc(url)}</code><button class="copy" type="button" data-url="${esc(url)}">复制</button></div>` : "";
+    <div class="url"><span class="kind">${kind}</span><code>${esc(url)}</code><button class="copy" type="button" data-url="${esc(url)}">Copy</button></div>` : "";
   return `
     <details class="streams" id="streams-${esc(m.id)}">
-      <summary>推流链接${sets.length > 1 ? `（${sets.length} 组）` : ""}</summary>
+      <summary>Stream links${sets.length > 1 ? ` (${sets.length} sets)` : ""}</summary>
       ${sets.map(x => `<div class="set">${sets.length > 1 && x.label ? `<div class="set-label">${esc(x.label)}</div>` : ""}${line("RTMP", x.rtmp)}${line("M3U8", x.m3u8)}${line("FLV", x.flv)}</div>`).join("")}
     </details>`;
 }
@@ -501,14 +507,14 @@ document.getElementById("days").addEventListener("click", async e => {
   if (!b) return;
   try {
     await navigator.clipboard.writeText(b.dataset.url);
-    b.textContent = "已复制";
+    b.textContent = "Copied";
   } catch (err) {
     const code = b.previousElementSibling;
     getSelection().selectAllChildren(code);
-    b.textContent = "请按 Cmd+C";
+    b.textContent = "Press Cmd+C";
   }
   b.classList.add("done");
-  setTimeout(() => { b.textContent = "复制"; b.classList.remove("done"); }, 1800);
+  setTimeout(() => { b.textContent = "Copy"; b.classList.remove("done"); }, 1800);
 });
 
 const b64decode = b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g, "")), c => c.charCodeAt(0)));
@@ -532,8 +538,8 @@ function setSync(html, isErr = false) {
 function syncIdle() {
   const n = Object.keys(confirmed).length;
   setSync(token
-    ? `确认记录已同步 · 共 ${n} 场 · <button type="button" id="forget-token">在这台设备停用</button>`
-    : `确认记录只读 · <button type="button" id="setup-token">在这台设备开启确认功能</button>`);
+    ? `Confirmations synced · ${n} matches · <button type="button" id="forget-token">Disable on this device</button>`
+    : `Confirmations read-only · <button type="button" id="setup-token">Enable confirming on this device</button>`);
 }
 
 async function loadRepoFile(path) {
@@ -573,7 +579,7 @@ async function saveConfirmed(message) {
 async function change(id, message, apply) {
   pendingId = id;
   render();
-  setSync("正在保存…");
+  setSync("Saving…");
   try {
     apply();
     try {
@@ -592,8 +598,8 @@ async function change(id, message, apply) {
     pendingId = null;
     await loadConfirmed().catch(() => {});
     render();
-    if (e.code === 401) setSync('保存失败：GitHub token 无效或没有写入权限。<button type="button" id="setup-token">重新设置</button>', true);
-    else setSync(`保存失败（${esc(e.message)}），请检查网络后再点一次。`, true);
+    if (e.code === 401) setSync('Save failed: GitHub token invalid or has no write access. <button type="button" id="setup-token">Set up again</button>', true);
+    else setSync(`Save failed (${esc(e.message)}). Check the network and click again.`, true);
   }
 }
 
@@ -718,8 +724,8 @@ async function refreshConfirmed() {
     render();
     syncIdle();
   } catch (e) {
-    if (e.code === 401) setSync('GitHub token 已失效。<button type="button" id="setup-token">重新设置</button>', true);
-    else setSync("暂时读不到确认记录（GitHub 连接问题），稍后会自动重试。", true);
+    if (e.code === 401) setSync('GitHub token expired. <button type="button" id="setup-token">Set up again</button>', true);
+    else setSync("Can't read confirmations right now (GitHub connection problem); retrying automatically.", true);
   }
 }
 
